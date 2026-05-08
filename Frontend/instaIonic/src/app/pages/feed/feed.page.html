@@ -1,0 +1,180 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>Instagram</ion-title>
+    <ion-buttons slot="start">
+      <ion-button (click)="goNewPost()">
+        <ion-icon name="camera-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-buttons slot="end">
+      <ion-button (click)="goFriends()">
+        <ion-icon name="people-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+      <ion-button (click)="goMessages()" class="msg-btn">
+        <ion-icon name="chatbubbles-outline" slot="icon-only"></ion-icon>
+        @if (unreadMessages > 0) {
+          <ion-badge color="danger" class="msg-badge">
+            {{ unreadMessages > 9 ? '9+' : unreadMessages }}
+          </ion-badge>
+        }
+      </ion-button>
+      <ion-button (click)="logout()">
+        <ion-icon name="exit-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+
+  <!-- ===== BARRA DE BÚSQUEDA ===== -->
+  <div class="search-container">
+    <ion-item lines="none" class="search-item">
+      <ion-icon name="person-add-outline" slot="start" color="medium"></ion-icon>
+      <ion-input
+        placeholder="Buscar personas por nombre..."
+        [(ngModel)]="searchQuery"
+        (ionInput)="onSearchInput($event)"
+        clearInput="true">
+      </ion-input>
+    </ion-item>
+
+    @if (showSearchDropdown) {
+      <div class="search-dropdown">
+        <ion-list lines="full">
+          @for (u of searchResults; track u.id) {
+            <ion-item button (click)="selectUser(u)" class="search-result-item">
+              <ion-avatar slot="start">
+                <img src="https://placehold.co/40x40/e0e0e0/666?text={{ (u.username || u.name || '?')[0].toUpperCase() }}" />
+              </ion-avatar>
+              <ion-label>
+                <h3>{{ u.username }}</h3>
+                <p>{{ u.name }}</p>
+              </ion-label>
+              <ion-icon name="person-add-outline" slot="end" color="primary"></ion-icon>
+            </ion-item>
+          }
+        </ion-list>
+        <ion-button fill="clear" size="small" expand="block" (click)="closeDropdown()">
+          Cerrar
+        </ion-button>
+      </div>
+    }
+  </div>
+
+  <!-- ===== STORIES BAR ===== -->
+  @if (stories.length > 0) {
+    <div class="stories-bar">
+      @for (group of stories; track group.user?.id; let i = $index) {
+        <div class="story-item" (click)="openStory(i)">
+          <div class="story-ring">
+            <div class="story-circle">
+              <img
+                [src]="imgUrl(group.posts[0].image)"
+                class="story-thumb"
+                [alt]="group.user?.profile?.username" />
+            </div>
+          </div>
+          <span class="story-name">
+            {{ (group.user?.profile?.username || group.user?.name || '') | slice:0:10 }}
+          </span>
+        </div>
+      }
+    </div>
+    <div class="stories-divider"></div>
+  }
+
+  <!-- ===== POSTS DEL FEED ===== -->
+  @for (p of posts; track p.id) {
+    <div class="post-card">
+
+      <div class="post-header">
+        <ion-avatar class="post-avatar">
+          <img src="https://placehold.co/40x40/e0e0e0/666?text={{ (p.user?.profile?.username || p.user?.name || '?')[0].toUpperCase() }}" />
+        </ion-avatar>
+        <span class="post-username">{{ p.user?.profile?.username || p.user?.name }}</span>
+      </div>
+
+      <img [src]="imgUrl(p.image)" class="post-image" />
+
+      <div class="post-actions">
+        <ion-button fill="clear" color="dark" (click)="like(p)" class="action-btn">
+          <ion-icon name="heart-outline" slot="start"></ion-icon>
+          {{ p.likes?.length || 0 }}
+        </ion-button>
+        <ion-button fill="clear" color="dark" (click)="openComments(p)" class="action-btn">
+          <ion-icon name="chatbubble-outline" slot="start"></ion-icon>
+          {{ p.comments?.length || 0 }}
+        </ion-button>
+      </div>
+
+      @if (p.caption) {
+        <div class="post-caption">
+          <strong>{{ p.user?.profile?.username || p.user?.name }}</strong>
+          {{ p.caption }}
+        </div>
+      }
+
+    </div>
+  }
+
+  @if (posts.length === 0) {
+    <div class="feed-empty">
+      <p>Sin publicaciones aún. ¡Agrega amigos y sube fotos!</p>
+    </div>
+  }
+
+</ion-content>
+
+<!-- ===== MODAL COMENTARIOS ===== -->
+<ion-modal [isOpen]="showComments" (didDismiss)="closeComments()" [breakpoints]="[0, 0.75]" [initialBreakpoint]="0.75">
+  <ng-template>
+    <ion-header>
+      <ion-toolbar color="light">
+        <ion-title>Comentarios</ion-title>
+        <ion-buttons slot="end">
+          <ion-button (click)="closeComments()">
+            <ion-icon name="close-outline" slot="icon-only"></ion-icon>
+          </ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+      <!-- Input de comentario fijo bajo el header, siempre visible -->
+      <ion-toolbar class="comment-input-toolbar">
+        <ion-item lines="none" class="comment-input-item">
+          <ion-input
+            [(ngModel)]="newComment"
+            placeholder="Escribe un comentario..."
+            fill="outline"
+            class="comment-input">
+          </ion-input>
+          <ion-button slot="end" fill="solid" color="primary" shape="round"
+                      [disabled]="!newComment.trim()" (click)="sendComment()">
+            <ion-icon name="send" slot="icon-only"></ion-icon>
+          </ion-button>
+        </ion-item>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content>
+      <ion-list lines="none" class="comment-list">
+        @if (comments.length === 0) {
+          <ion-item>
+            <ion-label color="medium" class="ion-text-center">
+              <p style="padding: 16px 0">Sé el primero en comentar</p>
+            </ion-label>
+          </ion-item>
+        }
+        @for (c of comments; track c.id) {
+          <ion-item class="comment-item">
+            <ion-avatar slot="start" class="comment-avatar">
+              <img src="https://placehold.co/36x36/e0e0e0/666?text={{ (c.user?.profile?.username || c.user?.name || '?')[0].toUpperCase() }}" />
+            </ion-avatar>
+            <ion-label class="ion-text-wrap">
+              <p class="comment-author"><strong>{{ c.user?.profile?.username || c.user?.name }}</strong></p>
+              <p class="comment-text">{{ c.content }}</p>
+            </ion-label>
+          </ion-item>
+        }
+      </ion-list>
+    </ion-content>
+  </ng-template>
+</ion-modal>

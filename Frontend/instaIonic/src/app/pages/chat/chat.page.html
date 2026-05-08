@@ -1,0 +1,49 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/chat-list" text=""></ion-back-button>
+    </ion-buttons>
+    <ion-avatar slot="start" class="header-avatar">
+      <img src="https://placehold.co/36x36/ffffff/333?text={{ (friend?.profile?.username || friend?.name || '?')[0].toUpperCase() }}" />
+    </ion-avatar>
+    <ion-title>{{ friend?.profile?.username || friend?.name }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="chat-content" #chatContent>
+  <div class="messages-wrapper">
+
+    @if (messages.length === 0) {
+      <div class="empty-chat">
+        <p>Saluda a {{ friend?.profile?.username || friend?.name }} 👋</p>
+      </div>
+    }
+
+    @for (msg of messages; track msg.id) {
+      <div class="bubble-row" [class.mine]="isMine(msg)" [class.theirs]="!isMine(msg)">
+        <div class="bubble" [class.bubble-mine]="isMine(msg)" [class.bubble-theirs]="!isMine(msg)">
+          <p class="bubble-text">{{ msg.content }}</p>
+          <span class="bubble-time">{{ formatTime(msg.created_at) }}</span>
+        </div>
+      </div>
+    }
+
+  </div>
+</ion-content>
+
+<ion-footer>
+  <ion-toolbar class="chat-footer-toolbar">
+    <ion-item lines="none" class="chat-input-item">
+      <ion-input
+        [(ngModel)]="newMessage"
+        placeholder="Escribe un mensaje..."
+        fill="outline"
+        [clearOnEdit]="false"
+        (keyup.enter)="send()">
+      </ion-input>
+      <ion-button slot="end" fill="clear" color="primary" (click)="send()" [disabled]="!newMessage.trim()">
+        <ion-icon name="send" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-item>
+  </ion-toolbar>
+</ion-footer>

@@ -1,0 +1,81 @@
+ion-content.chat-content {
+  --background: #ece5dd;  /* fondo cálido tipo WhatsApp, visible en cualquier modo */
+}
+
+.header-avatar {
+  width: 32px;
+  height: 32px;
+  margin: 0 8px;
+}
+
+.messages-wrapper {
+  padding: 12px 12px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.empty-chat {
+  text-align: center;
+  color: var(--ion-color-medium);
+  padding: 48px 24px;
+  font-size: 14px;
+}
+
+.bubble-row {
+  display: flex;
+
+  &.mine   { justify-content: flex-end; }
+  &.theirs { justify-content: flex-start; }
+}
+
+.bubble {
+  max-width: 72%;
+  padding: 9px 13px;
+  border-radius: 18px;
+  position: relative;
+
+  &.bubble-mine {
+    background: #0a7cff;   /* azul sólido, siempre visible */
+    color: #ffffff;
+    border-bottom-right-radius: 4px;
+  }
+
+  &.bubble-theirs {
+    background: #ffffff;   /* blanco sólido sobre fondo ece5dd */
+    color: #1a1a1a;        /* texto casi negro, siempre legible */
+    border-bottom-left-radius: 4px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+  }
+}
+
+.bubble-text {
+  margin: 0 0 4px;
+  font-size: 15px;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.bubble-time {
+  font-size: 11px;
+  opacity: 0.65;
+  display: block;
+  text-align: right;
+}
+
+.chat-footer-toolbar {
+  --background: #f0f0f0;
+  --border-color: transparent;
+  box-shadow: 0 -1px 6px rgba(0,0,0,0.12);
+}
+
+.chat-input-item {
+  --padding-start: 8px;
+  --padding-end: 4px;
+  --inner-padding-end: 0;
+
+  ion-input {
+    --border-radius: 20px;
+    font-size: 15px;
+  }
+}

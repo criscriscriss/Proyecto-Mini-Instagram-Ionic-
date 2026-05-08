@@ -1,0 +1,102 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/feed" text=""></ion-back-button>
+    </ion-buttons>
+    <ion-title>Mensajes</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="openNewChatModal()">
+        <ion-icon name="add-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+
+  <!-- Skeleton mientras carga -->
+  @if (loading) {
+    <ion-list>
+      @for (s of [1,2,3]; track s) {
+        <ion-item>
+          <ion-avatar slot="start">
+            <ion-skeleton-text [animated]="true"></ion-skeleton-text>
+          </ion-avatar>
+          <ion-label>
+            <h2><ion-skeleton-text [animated]="true" style="width:120px"></ion-skeleton-text></h2>
+            <p><ion-skeleton-text [animated]="true" style="width:200px"></ion-skeleton-text></p>
+          </ion-label>
+        </ion-item>
+      }
+    </ion-list>
+  }
+
+  <!-- Sin conversaciones -->
+  @if (!loading && conversations.length === 0) {
+    <div class="empty-state">
+      <ion-icon name="chatbubble-ellipses-outline" class="empty-icon"></ion-icon>
+      <p>Sin conversaciones aún.</p>
+      <ion-note>Toca el botón <strong>+</strong> arriba para escribirle a un amigo.</ion-note>
+    </div>
+  }
+
+  <!-- Lista de conversaciones -->
+  @if (!loading && conversations.length > 0) {
+    <ion-list lines="full">
+      @for (conv of conversations; track conv.friend?.id) {
+        <ion-item (click)="openChat(conv)" button detail="false" class="chat-item">
+          <ion-avatar slot="start" class="chat-avatar">
+            <img src="https://placehold.co/48x48/e0e0e0/666?text={{ (conv.friend?.profile?.username || conv.friend?.name || '?')[0].toUpperCase() }}" />
+          </ion-avatar>
+          <ion-label>
+            <div class="chat-header-row">
+              <h2 class="chat-name">{{ conv.friend?.profile?.username || conv.friend?.name }}</h2>
+              <span class="chat-time">{{ formatTime(conv.last_message?.created_at) }}</span>
+            </div>
+            <p class="chat-preview">{{ conv.last_message?.content }}</p>
+          </ion-label>
+          @if (conv.unread_count > 0) {
+            <ion-badge color="danger" slot="end">{{ conv.unread_count }}</ion-badge>
+          }
+        </ion-item>
+      }
+    </ion-list>
+  }
+
+</ion-content>
+
+<!-- Modal: elegir amigo para nuevo chat -->
+<ion-modal [isOpen]="showFriendsModal" (didDismiss)="showFriendsModal = false"
+           [breakpoints]="[0, 0.75]" [initialBreakpoint]="0.75">
+  <ng-template>
+    <ion-header>
+      <ion-toolbar>
+        <ion-title>Nuevo mensaje</ion-title>
+        <ion-buttons slot="end">
+          <ion-button (click)="showFriendsModal = false">Cancelar</ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content>
+      @if (friends.length === 0) {
+        <div class="empty-state">
+          <ion-note>Aún no tienes amigos. Búscalos en el feed para agregarlos.</ion-note>
+        </div>
+      }
+      <ion-list lines="full">
+        @for (f of friends; track f.id) {
+          <ion-item button detail="false" (click)="startChat(f)">
+            <ion-avatar slot="start">
+              <img src="https://placehold.co/40x40/e0e0e0/666?text={{ (f.profile?.username || f.name || '?')[0].toUpperCase() }}" />
+            </ion-avatar>
+            <ion-label>
+              <h3>{{ f.profile?.username || f.name }}</h3>
+              <p>{{ f.name }}</p>
+            </ion-label>
+            <ion-icon name="chatbubble-ellipses-outline" slot="end" color="primary"></ion-icon>
+          </ion-item>
+        }
+      </ion-list>
+    </ion-content>
+  </ng-template>
+</ion-modal>
